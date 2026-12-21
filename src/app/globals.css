@@ -40,6 +40,7 @@ html {
 @font-face {
   font-family: 'Uncut Sans';
   src: url('/fonts/Uncut-Sans-Variable.ttf') format('truetype');
+  font-weight: 300 700;
   font-display: swap;
 }
 html,

@@ -19,14 +19,14 @@ export default function Servicios() {
         {servicios.items.map((servicio, index) => {
           const [description, subDescription] = servicio.descripcion[lang].split("\n");
           return (
-            <div key={index} className="servicio-item">
+            <article key={index} className="servicio-item">
               <h2 className={style.name}>{servicio.nombre[lang]}</h2>
               <p className={style.description}>{description}</p>
               {subDescription && <p className={style.subDescription}>{subDescription}</p>}
               <p className={style.services}>
                 {servicios.servicesLabel[lang]}: {servicio.servicios[lang]}
               </p>
-            </div>
+            </article>
           );
         })}
       </div>

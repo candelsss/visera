@@ -19,7 +19,7 @@ export const Footer = () => {
         {lang === 'es' ? '[EN]' : '[ES]'}
       </button>
       <div className={styles.links}>
-        <Link href="https://www.instagram.com/viseraestudio/" target="_blank">[instagram]</Link>
+        <Link href="https://www.instagram.com/viseraestudio/" target="_blank" rel="noopener noreferrer">[instagram]</Link>
         <a href="mailto:hola@viseraestudio.es">{footer.correo[lang]}</a>
       </div>
     </footer>

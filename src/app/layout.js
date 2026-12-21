@@ -1,10 +1,8 @@
 import { Geist, Geist_Mono } from "next/font/google";
-import { Header } from "@/components/header/Header";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { LanguageProvider } from "@/components/language/LanguageProvider";
-import { Hero } from "@/components/hero/Hero";
+import { SITE_URL } from "@/config/site";
 import "./globals.css";
-import { Footer } from "@/components/footer/Footer";
 
 // Se ejecuta ANTES de que React pinte nada, directo en el <head>.
 // Por defecto el tema es "dark" salvo que el usuario ya haya elegido "light"
@@ -37,7 +35,6 @@ const geistMono = Geist_Mono({
 // cliente entregue cada cosa, solo hay que sustituir el valor
 // marcado con TODO (no hace falta tocar la estructura).
 // ============================================================
-const SITE_URL = "https://visera-tau.vercel.app"; // TODO: cambiar por el dominio definitivo cuando lo tengan
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
@@ -133,36 +130,25 @@ export default function RootLayout({ children }) {
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-        {/*
-          TODO (opcional, cliente): datos estructurados (JSON-LD) para
-          que Google entienda que Visera es una organización — ayuda a
-          aparecer con más info en los resultados de búsqueda. Rellenar
-          con los datos reales y descomentar cuando estén listos.
-
-          <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{
-              __html: JSON.stringify({
-                "@context": "https://schema.org",
-                "@type": "Organization",
-                name: "Visera",
-                url: SITE_URL,
-                logo: `${SITE_URL}/img/vector.webp`,
-                sameAs: [
-                  "https://www.instagram.com/viseraestudio/",
-                ],
-              }),
-            }}
-          />
-        */}
+        {/* Ayuda a Google a entender que Visera es una organización y a
+            mostrar más info en los resultados de búsqueda. */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "Organization",
+              name: "Visera",
+              url: SITE_URL,
+              logo: `${SITE_URL}/img/vector.webp`,
+              sameAs: ["https://www.instagram.com/viseraestudio/"],
+            }),
+          }}
+        />
       </head>
       <body>
         <ThemeProvider>
-          <LanguageProvider>
-            <Header />
-            <Hero>{children}</Hero>
-            <Footer />
-          </LanguageProvider>
+          <LanguageProvider>{children}</LanguageProvider>
         </ThemeProvider>
       </body>
     </html>

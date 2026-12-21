@@ -38,11 +38,11 @@ export default function Equipo() {
           traducción — de momento se muestran siempre en español. */}
       <div className={style.team}>
         {TEAM.map(({ name, role, bio }) => (
-          <div key={name}>
-            <p className={style.name}>{name}</p>
+          <article key={name}>
+            <h2 className={style.name}>{name}</h2>
             <p className={style.role}>{role}</p>
             <p className={style.bio}>{bio}</p>
-          </div>
+          </article>
         ))}
       </div>
     </>

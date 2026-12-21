@@ -264,7 +264,7 @@ export const Hero = ({ children }) => {
 
   return (
     <div className={`${styles.page} ${isTeam ? styles.teamMode : ""}`}>
-      <div className={styles.intro} ref={introRef}>{children}</div>
+      <main className={styles.intro} ref={introRef}>{children}</main>
 
       {/* Vector de fondo desactivado de momento — descomentar para volver a mostrarlo.
       <div className={styles.vector}>

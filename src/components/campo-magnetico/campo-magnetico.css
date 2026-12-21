@@ -1,0 +1,195 @@
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap");
+
+.cm-page {
+  --cm-bg: #0a0b0d;
+  --cm-surface: 18, 20, 24;
+  --cm-line: #262a30;
+  --cm-text: #e9e6e0;
+  --cm-text-muted: #9a9ca1;
+  --cm-accent: #ff8a3d;
+  --cm-accent-contrast: #15100a;
+  --cm-focus: #ffb37a;
+
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  background: var(--cm-bg);
+  color: var(--cm-text);
+  font-family: "IBM Plex Sans", ui-sans-serif, sans-serif;
+}
+
+@media (prefers-color-scheme: light) {
+  .cm-page:not([data-theme="dark"]) {
+    --cm-bg: #eef0f3;
+    --cm-surface: 255, 255, 255;
+    --cm-line: #d7dbe1;
+    --cm-text: #15171a;
+    --cm-text-muted: #5b6066;
+    --cm-accent: #c75a0a;
+    --cm-accent-contrast: #fff7ef;
+    --cm-focus: #8a3c06;
+  }
+}
+
+.cm-field {
+  position: absolute;
+  inset: 0;
+  cursor: crosshair;
+}
+
+.cm-pole {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: color-mix(in srgb, var(--cm-accent) 70%, var(--cm-text-muted));
+  opacity: 0.55;
+}
+
+.cm-pole::before {
+  content: "";
+  position: absolute;
+  left: -11px;
+  top: 4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cm-accent);
+  box-shadow: 0 0 10px 1px rgba(255, 138, 61, 0.55);
+}
+
+.cm-hud {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 22px;
+  background: linear-gradient(to bottom, rgba(var(--cm-surface), 0.9), rgba(var(--cm-surface), 0));
+  pointer-events: none;
+}
+
+.cm-wordmark {
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.cm-unit {
+  color: var(--cm-accent);
+}
+
+.cm-tagline {
+  margin: 0;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 11.5px;
+  color: var(--cm-text-muted);
+  text-align: right;
+  max-width: 46ch;
+}
+
+.cm-tagline b {
+  color: var(--cm-text);
+  font-weight: 600;
+}
+
+.cm-panel {
+  position: fixed;
+  left: 18px;
+  bottom: 18px;
+  z-index: 5;
+  width: 236px;
+  padding: 14px 16px 16px;
+  border: 1px solid var(--cm-line);
+  border-radius: 10px;
+  background: rgba(var(--cm-surface), 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.cm-panel-title {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cm-text-muted);
+  margin: 0 0 10px;
+}
+
+.cm-readout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 12px;
+  margin: 8px 0;
+}
+
+.cm-value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.cm-panel input[type="range"] {
+  width: 100%;
+  accent-color: var(--cm-accent);
+  margin: 2px 0 12px;
+}
+
+.cm-panel input:focus-visible,
+.cm-mode-toggle:focus-visible {
+  outline: 2px solid var(--cm-focus);
+  outline-offset: 2px;
+}
+
+.cm-mode-toggle {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--cm-line);
+  background: transparent;
+  color: var(--cm-text);
+  cursor: pointer;
+}
+
+.cm-mode-toggle[aria-pressed="true"] {
+  background: var(--cm-accent);
+  border-color: var(--cm-accent);
+  color: var(--cm-accent-contrast);
+}
+
+.cm-caption {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 5;
+  max-width: 30ch;
+  text-align: right;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--cm-text-muted);
+  pointer-events: none;
+}
+
+.cm-caption b {
+  color: var(--cm-text);
+  font-weight: 600;
+}
+
+@media (max-width: 680px) {
+  .cm-hud { flex-direction: column; align-items: flex-start; gap: 4px; padding: 14px 16px; }
+  .cm-tagline { text-align: left; font-size: 10.5px; }
+  .cm-caption { display: none; }
+  .cm-panel { left: 12px; right: 12px; bottom: 12px; width: auto; }
+}
