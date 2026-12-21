@@ -5,11 +5,20 @@ import { useLayoutEffect, useRef } from "react";
 /**
  * ShatterText
  * Envuelve texto real (no uno sintético de fondo): parte cada carácter
- * visible en su propio <span>. Al acercar el cursor, la letra más
- * próxima se separa con un desplazamiento/giro aleatorio; al alejarse
- * el cursor, vuelve a su sitio exacto. El desplazamiento se calcula
- * siempre respecto a la posición de reposo (medida una vez, antes de
- * mover nada) para que no se vuelva errático una vez desplazada.
+ * visible en su propio <span>. En escritorio (ratón, con hover real):
+ * al acercar el cursor, la letra más próxima se separa con un
+ * desplazamiento/giro aleatorio y vuelve a su sitio exacto al
+ * alejarse. En móvil/tablet (sin hover) un toque cercano rompe las
+ * letras de alrededor y, sin esperar nada más, vuelven solas a su
+ * sitio enseguida.
+ *
+ * El desplazamiento se calcula siempre respecto a la posición de
+ * reposo (medida una vez, antes de mover nada) para que no se vuelva
+ * errático una vez desplazada. Además, cada vez que el efecto se
+ * reactiva (p.ej. al cambiar de tema) se limpia cualquier letra que
+ * hubiera quedado desplazada de antes — si no, su desplazamiento en
+ * píxeles se queda fijo mientras el tamaño de letra cambia alrededor,
+ * y se ve como un salto brusco justo al cambiar de escala.
  *
  * El texto de los elementos marcados con data-mag-skip (p.ej. el
  * span .srOnly accesible) no se toca.
@@ -32,6 +41,7 @@ export default function ShatterText({
   introDuration = 550,
   introSpread = 60,
   introRotateRange = 55,
+  touchReturnDelay = 220,
   className,
   style,
 }) {
@@ -88,6 +98,16 @@ export default function ShatterText({
     const chars = Array.from(host.querySelectorAll("[data-mag-char]"));
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+    // Por si el efecto se reactiva (cambio de tema) con alguna letra
+    // todavía desplazada de una interacción anterior: la devuelve a su
+    // sitio ya mismo, antes de que el tamaño de letra empiece a
+    // animar — si no, ese desplazamiento en píxeles se queda fijo
+    // mientras el texto de alrededor cambia de escala, y se ve como un
+    // salto brusco.
+    for (const el of chars) {
+      if (el.style.transform) el.style.transform = "";
+    }
+
     // --- Entrada (una vez, solo en el primer montaje real) ----------
     // El retraso vive en el propio transition-delay de CSS, no en un
     // setTimeout: React (en desarrollo) invoca este efecto dos veces
@@ -141,18 +161,25 @@ export default function ShatterText({
       }
     }
 
+    function shatter(el, home, spreadAmount, rotateAmount) {
+      home.shattered = true;
+      const dx = (Math.random() - 0.5) * 2 * spreadAmount;
+      const dy = (Math.random() - 0.5) * 2 * spreadAmount;
+      const rot = (Math.random() - 0.5) * 2 * rotateAmount;
+      el.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) rotate(${rot.toFixed(1)}deg)`;
+    }
+
+    // Escritorio (ratón, con hover real): la letra se separa al
+    // acercarse el cursor y vuelve exactamente cuando se aleja.
     function onMove(e) {
+      if (e.pointerType === "touch") return; // el táctil va por onTouchDown
       for (const el of chars) {
         const home = homes.get(el);
         if (!home) continue;
         const dist = Math.hypot(home.cx - e.clientX, home.cy - e.clientY);
 
         if (dist < radius && !home.shattered) {
-          home.shattered = true;
-          const dx = (Math.random() - 0.5) * 2 * spread;
-          const dy = (Math.random() - 0.5) * 2 * spread;
-          const rot = (Math.random() - 0.5) * 2 * rotateRange;
-          el.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) rotate(${rot.toFixed(1)}deg)`;
+          shatter(el, home, spread, rotateRange);
         } else if (dist >= radius && home.shattered) {
           home.shattered = false;
           el.style.transform = "";
@@ -160,9 +187,32 @@ export default function ShatterText({
       }
     }
 
+    // Móvil/tablet (sin hover): un toque cercano rompe las letras y,
+    // sin esperar a que el dedo se aparte, vuelven solas a su sitio
+    // enseguida (con la misma transición suave de siempre).
+    const touchTimers = new Set();
+    function onTouchDown(e) {
+      if (e.pointerType !== "touch") return;
+      for (const el of chars) {
+        const home = homes.get(el);
+        if (!home || home.shattered) continue;
+        const dist = Math.hypot(home.cx - e.clientX, home.cy - e.clientY);
+        if (dist >= radius) continue;
+
+        shatter(el, home, spread, rotateRange);
+        const timer = setTimeout(() => {
+          home.shattered = false;
+          el.style.transform = "";
+          touchTimers.delete(timer);
+        }, touchReturnDelay);
+        touchTimers.add(timer);
+      }
+    }
+
     const activate = () => {
       measureHomes();
       window.addEventListener("pointermove", onMove, { passive: true });
+      window.addEventListener("pointerdown", onTouchDown, { passive: true });
     };
 
     // Hasta que la entrada no haya terminado de verdad (transitionend,
@@ -197,8 +247,10 @@ export default function ShatterText({
       ro.disconnect();
       clearTimeout(host._resizeTimer);
       clearTimeout(introSettleTimer);
+      for (const t of touchTimers) clearTimeout(t);
       if (onIntroEnd) introChars[0].removeEventListener("transitionend", onIntroEnd);
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerdown", onTouchDown);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dep, radius, spread, rotateRange, disabled]);
