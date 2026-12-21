@@ -39,6 +39,11 @@ export default function Home() {
           dep={lang}
           disabled={isLight}
           playIntro={playIntro}
+          // El paso más largo de la secuencia de tamaño en page.module.css
+          // es 0.8s de retraso + 0.45s de duración (lista/meta). Mientras
+          // dure ese cambio, las letras se recomponen en texto normal
+          // (ver ShatterText) para que no vaya a trompicones en el móvil.
+          resyncDelay={1300}
           className={style.content}
           radius={80}
           spread={40}
