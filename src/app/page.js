@@ -39,11 +39,11 @@ export default function Home() {
           dep={lang}
           disabled={isLight}
           playIntro={playIntro}
-          // La transición de tamaño en page.module.css dura 0.4s (todo
+          // La transición de tamaño en page.module.css dura 0.7s (todo
           // a la vez, sin retraso). Mientras dura, las letras se
           // recomponen en texto normal (ver ShatterText) para que no
           // vaya a trompicones en el móvil.
-          resyncDelay={500}
+          resyncDelay={850}
           className={style.content}
           radius={80}
           spread={40}
