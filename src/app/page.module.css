@@ -183,3 +183,26 @@
   font-size: 1rem;
   padding: 0.9rem 1rem;
 }
+
+/* Tipografía más grande solo en móvil — en escritorio se queda igual
+   (las reglas de ahí arriba). Los mismos ratios logo:lista que en
+   escritorio, solo que todo el conjunto más grande. */
+@media (max-width: 640px) {
+  .logo {
+    font-size: 22vw;
+  }
+
+  [data-theme="light"] .logo {
+    font-size: 17vw;
+  }
+
+  .list,
+  .meta {
+    font-size: 2.1vw;
+  }
+
+  [data-theme="light"] .list,
+  [data-theme="light"] .meta {
+    font-size: 1.7vw;
+  }
+}

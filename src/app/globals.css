@@ -41,6 +41,7 @@ html {
   font-family: 'Uncut Sans';
   src: url('/fonts/Uncut-Sans-Variable.ttf') format('truetype');
   font-weight: 300 700;
+  font-style: normal;
   font-display: swap;
 }
 html,
@@ -60,6 +61,13 @@ body {
   background: var(--background);
   transition: background-color 0.2s ease, color 0.2s ease;
   font-family: 'Uncut Sans', Arial, Helvetica, sans-serif;
+  /* La fuente es variable y tiene, además del peso, un eje de
+     inclinación (slnt 0–11). Algunos navegadores de móvil aplican por
+     defecto un valor de ese eje distinto al de escritorio y el texto
+     sale en cursiva sin que ninguna regla lo pida — fijarlo a 0 aquí
+     lo deja siempre vertical, en cualquier navegador. */
+  font-variation-settings: "slnt" 0;
+  font-style: normal;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
