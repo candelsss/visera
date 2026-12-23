@@ -109,13 +109,14 @@
   display: flex;
   justify-content: space-between;
   gap: 2vw;
+  margin-top: 0.3rem;
 }
 
 .list {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 0.05em;
+  gap: 0;
   font-size: 1.15vw;
   text-transform: uppercase;
   margin-left: 3%;

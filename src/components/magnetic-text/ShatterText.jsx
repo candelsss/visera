@@ -140,8 +140,8 @@ export default function ShatterText({
       if (reduceMotion || disabled) return;
 
       const homes = new Map();
-      function measureHomes() {
-        for (const el of chars) {
+      function measureHomes(targets = chars) {
+        for (const el of targets) {
           const r = el.getBoundingClientRect();
           const prevShattered = homes.get(el)?.shattered ?? false;
           homes.set(el, {
@@ -193,33 +193,39 @@ export default function ShatterText({
         }
       }
 
-      const activate = () => {
-        measureHomes();
-        window.addEventListener("pointermove", onMove, { passive: true });
-        window.addEventListener("pointerdown", onTouchDown, { passive: true });
-      };
+      // Las letras que no forman parte de la entrada (el logo, siempre;
+      // o todas, si esta vez no tocaba reproducir la entrada) no tienen
+      // por qué esperar a que la lista/meta termine de aparecer — se
+      // miden y quedan activas para el efecto magnético desde ya. Solo
+      // las que sí están aún en pleno vuelo de entrada se miden más
+      // tarde, cuando su animación termina de verdad (si no, su
+      // "posición de reposo" quedaría mal calculada, a mitad de camino).
+      const immediateChars = introChars.length
+        ? chars.filter((el) => !introChars.includes(el))
+        : chars;
+      measureHomes(immediateChars);
+      window.addEventListener("pointermove", onMove, { passive: true });
+      window.addEventListener("pointerdown", onTouchDown, { passive: true });
 
       let introSettleTimer = null;
       let onIntroEnd = null;
       if (introChars.length) {
-        let activated = false;
-        const finish = () => {
-          if (activated) return;
-          activated = true;
-          activate();
+        let settled = false;
+        const finishIntro = () => {
+          if (settled) return;
+          settled = true;
+          measureHomes(introChars);
         };
         onIntroEnd = (e) => {
-          if (e.target === introChars[0] && e.propertyName === "opacity") finish();
+          if (e.target === introChars[0] && e.propertyName === "opacity") finishIntro();
         };
         introChars[0].addEventListener("transitionend", onIntroEnd);
-        introSettleTimer = setTimeout(finish, introDelay + introDuration + 150);
-      } else {
-        activate();
+        introSettleTimer = setTimeout(finishIntro, introDelay + introDuration + 150);
       }
 
       const ro = new ResizeObserver(() => {
         clearTimeout(host._resizeTimer);
-        host._resizeTimer = setTimeout(measureHomes, 150);
+        host._resizeTimer = setTimeout(() => measureHomes(), 150);
       });
       ro.observe(host);
 
