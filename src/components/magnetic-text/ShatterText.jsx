@@ -2,6 +2,9 @@
 
 import { useLayoutEffect, useRef } from "react";
 
+const DEFAULT_CHAR_TRANSITION =
+  "transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.5s ease";
+
 /**
  * ShatterText
  * Envuelve texto real (no uno sintético de fondo): parte cada carácter
@@ -89,8 +92,7 @@ export default function ShatterText({
           const span = document.createElement("span");
           span.textContent = ch;
           span.style.display = "inline-block";
-          span.style.transition =
-            "transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.5s ease";
+          span.style.transition = DEFAULT_CHAR_TRANSITION;
           span.dataset.magChar = "";
           if (isIntro) span.dataset.magIntro = "";
           frag.appendChild(span);
@@ -119,6 +121,28 @@ export default function ShatterText({
         ? chars.filter((el) => el.dataset.magIntro !== undefined)
         : [];
 
+      const homes = new Map();
+      function measureHomes(targets = chars) {
+        for (const el of targets) {
+          const r = el.getBoundingClientRect();
+          const prevShattered = homes.get(el)?.shattered ?? false;
+          homes.set(el, {
+            cx: r.left + r.width / 2,
+            cy: r.top + r.height / 2,
+            shattered: prevShattered,
+          });
+        }
+      }
+
+      // Se mide ANTES de dispersar nada para la entrada: en este punto
+      // cada letra ya está en su posición de reposo real (React la
+      // pintó ahí), así que no hace falta esperar a que la animación
+      // de entrada termine para saber dónde "vive" cada una — eso
+      // dejaba el efecto magnético/táctil sin activar varios segundos
+      // (o indefinidamente, si por lo que sea nunca se detectaba el
+      // final de esa transición) mientras la entrada seguía en marcha.
+      if (!reduceMotion && !disabled) measureHomes();
+
       if (introChars.length) {
         for (const el of introChars) {
           el.style.transition = "none";
@@ -138,19 +162,6 @@ export default function ShatterText({
       }
 
       if (reduceMotion || disabled) return;
-
-      const homes = new Map();
-      function measureHomes(targets = chars) {
-        for (const el of targets) {
-          const r = el.getBoundingClientRect();
-          const prevShattered = homes.get(el)?.shattered ?? false;
-          homes.set(el, {
-            cx: r.left + r.width / 2,
-            cy: r.top + r.height / 2,
-            shattered: prevShattered,
-          });
-        }
-      }
 
       function shatter(el, home, spreadAmount, rotateAmount) {
         home.shattered = true;
@@ -193,20 +204,21 @@ export default function ShatterText({
         }
       }
 
-      // Las letras que no forman parte de la entrada (el logo, siempre;
-      // o todas, si esta vez no tocaba reproducir la entrada) no tienen
-      // por qué esperar a que la lista/meta termine de aparecer — se
-      // miden y quedan activas para el efecto magnético desde ya. Solo
-      // las que sí están aún en pleno vuelo de entrada se miden más
-      // tarde, cuando su animación termina de verdad (si no, su
-      // "posición de reposo" quedaría mal calculada, a mitad de camino).
-      const immediateChars = introChars.length
-        ? chars.filter((el) => !introChars.includes(el))
-        : chars;
-      measureHomes(immediateChars);
+      // Las posiciones de reposo ya están medidas (de antes de
+      // dispersar nada para la entrada), así que el efecto magnético y
+      // táctil queda activo para TODAS las letras desde ya, sin
+      // esperar a que la entrada termine.
       window.addEventListener("pointermove", onMove, { passive: true });
       window.addEventListener("pointerdown", onTouchDown, { passive: true });
 
+      // Mientras dura la entrada, las letras usan una transición propia
+      // (más lenta, con retraso) para el fundido/asentado. Si alguien
+      // las toca durante ese rato, se nota: el efecto táctil hereda esa
+      // misma transición hasta que se les devuelve la de siempre — esto
+      // es solo estético (el efecto en sí ya funciona desde el primer
+      // fotograma), así que si por lo que sea nunca se detecta el
+      // final, el único coste es que esas letras tarden un poco más en
+      // sentirse "normales" al tocarlas, no que dejen de reaccionar.
       let introSettleTimer = null;
       let onIntroEnd = null;
       if (introChars.length) {
@@ -214,7 +226,7 @@ export default function ShatterText({
         const finishIntro = () => {
           if (settled) return;
           settled = true;
-          measureHomes(introChars);
+          for (const el of introChars) el.style.transition = DEFAULT_CHAR_TRANSITION;
         };
         onIntroEnd = (e) => {
           if (e.target === introChars[0] && e.propertyName === "opacity") finishIntro();
