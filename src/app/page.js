@@ -6,6 +6,7 @@ import { useTheme } from "@/components/theme/ThemeProvider";
 import { useLanguage } from "@/components/language/LanguageProvider";
 import { servicios, footer } from "@/content/translations";
 import ShatterText from "@/components/magnetic-text/ShatterText";
+import LogoLetters from "@/components/magnetic-text/LogoLetters";
 import style from "./page.module.css";
 
 export default function Home() {
@@ -49,20 +50,14 @@ export default function Home() {
           spread={40}
           rotateRange={35}
         >
-          {/* El logo ES el h1 de la página (es lo único que hay, visual y
-              semánticamente). El punto de la tipografía es cuadrado, así
-              que se dibuja a mano con un span redondo (decorativo, no
-              forma parte del texto); el segundo span añade, solo para
-              buscadores y lectores de pantalla, el contexto que el logo
-              por sí solo no da (data-mag-skip: ese texto oculto no se
-              rompe en letras). */}
-          <h1 className={style.logo}>
-            Visera
-            <span className={style.dot} aria-hidden="true" />
-            <span className={style.srOnly} data-mag-skip>
-              . | Estudio creativo en Valencia
-            </span>
+          {/* El logo no es texto con una tipografía: son 7 SVG dibujados a
+              mano por una diseñadora, uno por letra (ver LogoLetters). El
+              h1 real queda oculto, solo para buscadores y lectores de
+              pantalla (data-mag-skip: ese texto no se rompe en letras). */}
+          <h1 className={style.srOnly} data-mag-skip>
+            Visera. | Estudio creativo en Valencia
           </h1>
+          <LogoLetters className={style.logo} letterClassName={style.logoLetter} />
 
           <div className={style.row} data-mag-intro>
             <ol className={style.list}>

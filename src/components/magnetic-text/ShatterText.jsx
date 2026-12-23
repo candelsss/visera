@@ -100,9 +100,11 @@ export default function ShatterText({
     }
 
     // Deshace splitTextNodes: cada <span data-mag-char> vuelve a ser un
-    // nodo de texto normal. Mucho más barato de reflotar.
+    // nodo de texto normal. Mucho más barato de reflotar. Los
+    // data-mag-static (p.ej. las letras SVG del logo) no son texto —
+    // no hay nada que "reflotar" en ellos, así que se dejan tal cual.
     function unsplitTextNodes(root) {
-      const spans = Array.from(root.querySelectorAll("[data-mag-char]"));
+      const spans = Array.from(root.querySelectorAll("[data-mag-char]:not([data-mag-static])"));
       for (const span of spans) {
         span.replaceWith(document.createTextNode(span.textContent));
       }
@@ -232,7 +234,7 @@ export default function ShatterText({
       });
     }
 
-    const alreadySplit = host.querySelector("[data-mag-char]") !== null;
+    const alreadySplit = host.querySelector("[data-mag-char]:not([data-mag-static])") !== null;
 
     if (alreadySplit && !playIntro && resyncDelay > 0) {
       // No es el montaje inicial: ya había letras partidas de una

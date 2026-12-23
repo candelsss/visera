@@ -76,35 +76,33 @@
 .logo {
   /* Todo el bloque (logo, lista, gap) se mide en vw: así guarda
      siempre la misma proporción respecto a la pantalla, sin saltos
-     distintos entre breakpoints (antes el logo crecía con un clamp y
-     la lista tenía un tamaño fijo propio en el media query de 640px,
-     así que la proporción entre ambos cambiaba según el dispositivo). */
-  font-size: 12vw;
-  font-weight: 650;
-  line-height: 0.8;
+     distintos entre breakpoints. El tamaño no cambia entre temas —
+     solo la imagen (.shine) aparece/desaparece al cambiar de tema, el
+     logo y el texto se quedan igual.
+     El logo ya no es texto: son 7 SVG (uno por letra, ver
+     LogoLetters) puestos en fila; font-size se reutiliza aquí solo
+     como unidad de escala (1em, ≈ el tamaño real del diseño en
+     Figma) para el tamaño de cada letra y el gap entre ellas, no
+     para dibujar ningún carácter. */
+  font-size: 6vw;
+  display: flex;
+  align-items: flex-end; /* alinea cada letra por su línea base real */
+  gap: 0.1275em; /* 13px al tamaño de referencia (1em = 102 unidades del dibujo) */
   cursor: default; /* que no cambie al cursor de "seleccionar texto" (I) */
-  /* Curva "expo-out": arranca rápido y decelera con seguridad, sin
-     rebote — la misma sensación que usan Linear/Vercel en sus micro-
-     interacciones. Sin retraso: cambia a la vez que la lista/meta y
-     la imagen, como un único movimiento. */
-  transition: font-size 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-[data-theme="light"] .logo {
-  font-size: 7.5vw;
+.logoLetter {
+  display: block;
+  flex: 0 0 auto;
+  /* Misma curva que usa ShatterText para el texto partido en letras,
+     para que el efecto magnético se vea igual sobre estos SVG. */
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.5s ease;
 }
 
-.dot {
-  /* El punto de la tipografía es cuadrado — este círculo lo sustituye
-     visualmente (el punto real sigue existiendo, oculto, dentro del
-     span .srOnly de al lado, para buscadores y lectores de pantalla). */
-  display: inline-block;
-  width: 0.16em;
-  height: 0.16em;
-  margin-left: 0;
-  border-radius: 50%;
-  background-color: currentColor;
-  vertical-align: baseline;
+.logoLetter svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .row {
@@ -117,17 +115,11 @@
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 0.2em;
+  gap: 0.05em;
   font-size: 1.15vw;
   text-transform: uppercase;
   margin-left: 3%;
   cursor: default; /* que no cambie al cursor de "seleccionar texto" (I) */
-  /* Misma curva que el logo, sin retraso: todo cambia a la vez. */
-  transition: font-size 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-[data-theme="light"] .list {
-  font-size: 0.75vw;
 }
 
 .meta {
@@ -135,16 +127,10 @@
   flex-direction: column;
   justify-content: space-between;
   font-size: 1.15vw;
-  transition: font-size 0.7s cubic-bezier(0.22, 1, 0.36, 1);
   text-transform: uppercase;
   white-space: nowrap;
   cursor: default; /* que no cambie al cursor de "seleccionar texto" (I) */
-  /* background-color: grey; */
   width: 30%;
-}
-
-[data-theme="light"] .meta {
-  font-size: 0.75vw;
 }
 
 .metaLocation{
@@ -171,20 +157,11 @@
    escritorio, solo que todo el conjunto más grande. */
 @media (max-width: 640px) {
   .logo {
-    font-size: 22vw;
-  }
-
-  [data-theme="light"] .logo {
-    font-size: 13vw;
+    font-size: 11vw;
   }
 
   .list,
   .meta {
     font-size: 2.1vw;
-  }
-
-  [data-theme="light"] .list,
-  [data-theme="light"] .meta {
-    font-size: 1.3vw;
   }
 }
